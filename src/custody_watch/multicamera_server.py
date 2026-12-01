@@ -102,14 +102,13 @@ class _Handler(BaseHTTPRequestHandler):
                 self.request_version = "HTTP/1.0"
             self.send_error(HTTPStatus.BAD_REQUEST, "caminho invalido")
             return False
-        hosts = cabecalhos(self.headers, "Host")
-        if not hosts:
+        if self.request_version == "HTTP/0.9":
             self.close_connection = True
             self._drain_refused_body()
-            if self.request_version == "HTTP/0.9":
-                self.request_version = "HTTP/1.0"
-            self.send_error(HTTPStatus.BAD_REQUEST, "pedido sem Host")
+            self.request_version = "HTTP/1.0"
+            self.send_error(HTTPStatus.BAD_REQUEST, "HTTP/0.9 nao suportado")
             return False
+        hosts = cabecalhos(self.headers, "Host")
         authority = hosts[0] if len(hosts) == 1 else None
         if self.server.accepts_host(authority):
             return True

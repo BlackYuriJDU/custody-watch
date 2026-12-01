@@ -179,10 +179,10 @@ class _Atendente(BaseHTTPRequestHandler):
         except ValueError:
             self._recusa_sem_ler(400, "caminho inválido")
             return False
-        hosts = cabecalhos(self.headers, "Host")
-        if not hosts:
-            self._recusa_sem_ler(400, "pedido sem Host")
+        if self.request_version == "HTTP/0.9":
+            self._recusa_sem_ler(400, "HTTP/0.9 não é suportado")
             return False
+        hosts = cabecalhos(self.headers, "Host")
         autoridade = hosts[0] if len(hosts) == 1 else None
         if not self.server.aceita_host(autoridade):
             self._recusa_sem_ler(421, "Host não permitido: abra a tela pelo endereço do servidor")
